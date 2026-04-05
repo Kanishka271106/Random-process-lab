@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced RP Lab | Units III, IV & V</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar glass">
+            <div class="brand">
+                <div class="pulse-icon"></div>
+                <h2>RP Lab <small>v3.0</small></h2>
+            </div>
+            <nav id="unitNav">
+                <button class="nav-item active" data-unit="3">
+                    <span class="num">01</span> Unit III: RTP
+                </button>
+                <button class="nav-item" data-unit="4">
+                    <span class="num">02</span> Unit IV: ACF Props
+                </button>
+                <button class="nav-item" data-unit="5">
+                    <span class="num">03</span> Unit V: LTI Response
+                </button>
+            </nav>
+            <div class="footer-info">
+                <p>Academic Excellence Suite</p>
+                <div class="status-badge">
+                    <span class="dot"></span>
+                    Stochastic Engine Live
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="content">
+            <header class="main-header">
+                <div class="title-wrap">
+                    <h1 id="unitTitle">Random Telegraph Process</h1>
+                    <p id="unitDesc">Real-time simulation and mathematical validation of binary switching processes.</p>
+                </div>
+                <div class="header-actions">
+                    <button id="toggleRealtime" class="btn-premium">Real-time: ON</button>
+                    <button id="resetSim" class="btn-premium">Reset Logic</button>
+                </div>
+            </header>
+
+            <div class="dashboard-grid">
+                <!-- Parameters Side -->
+                <section class="params-panel glass">
+                    <div class="panel-header">
+                        <h3>System Constraints</h3>
+                    </div>
+                    
+                    <div id="unit3Params" class="unit-params">
+                        <div class="control-field">
+                            <label>Amplitude (A) <span class="val-display" id="valA">1.00</span></label>
+                            <input type="range" id="paramA" min="0.5" max="5" step="0.1" value="1">
+                        </div>
+                        <div class="control-field">
+                            <label>Lambda (λ) <span class="val-display" id="valLambda">1.00</span></label>
+                            <input type="range" id="paramLambda" min="0.1" max="10" step="0.1" value="1">
+                        </div>
+                    </div>
+
+                    <div id="unit4Params" class="unit-params hidden">
+                        <div class="control-field">
+                            <label>Mean Offset (m) <span class="val-display" id="valMean">0.00</span></label>
+                            <input type="range" id="paramMean" min="-2" max="2" step="0.1" value="0">
+                        </div>
+                        <div class="control-field">
+                            <label>Variance (σ²) <span class="val-display" id="valVar">1.00</span></label>
+                            <input type="range" id="paramVar" min="0.1" max="4" step="0.1" value="1">
+                        </div>
+                    </div>
+
+                    <div id="unit5Params" class="unit-params hidden">
+                        <div class="control-field">
+                            <label>Cutoff Freq (f<sub>c</sub>) <span class="val-display" id="valFilter">0.10</span></label>
+                            <input type="range" id="paramFilter" min="0.01" max="0.5" step="0.01" value="0.1">
+                        </div>
+                        <div class="control-field">
+                            <label>Filter Type</label>
+                            <select id="filterType" class="glass" style="width:100%; padding:0.5rem; color:white; border:1px solid var(--border); border-radius:8px;">
+                                <option value="lowpass">First Order Low-Pass</option>
+                                <option value="highpass">First Order High-Pass</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="theory-box">
+                        <div id="formula" class="latex-container">
+                            \[ R_{XX}(\tau) = A^2 e^{-2\lambda |\tau|} \]
+                        </div>
+                        <div class="derivation-card">
+                            <h4>Mathematical Derivation</h4>
+                            <div id="derivationText" class="derivation-content">
+                                For a symmetric RTP, transitions follow Poisson dist with mean \( \lambda \). The probability of \( n \) switches in \( \tau \) is \( \frac{(\lambda\tau)^n e^{-\lambda\tau}}{n!} \).
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Visualization Workspace -->
+                <section class="viz-panel">
+                    <div class="viz-row">
+                        <div class="chart-card glass main-chart">
+                            <h3>Time Domain \( X(t) \)</h3>
+                            <div class="canvas-wrap">
+                                <canvas id="timeChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="viz-row">
+                        <div class="chart-card glass sub-chart">
+                            <h3>Auto-correlation \( R_{XX}(\tau) \)</h3>
+                            <div class="canvas-wrap">
+                                <canvas id="corrChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-card glass sub-chart">
+                            <h3>Power Spectrum \( S_{XX}(f) \)</h3>
+                            <div class="canvas-wrap">
+                                <canvas id="psdChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Insights Workspace -->
+                <section class="insights-panel glass">
+                    <div class="panel-header">
+                        <h3>Calculated Metrics</h3>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="label">Total Signal Power</span>
+                            <span id="statPower" class="value">1.00</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="label">Correlation Time</span>
+                            <span id="statCorrTime" class="value">0.50</span>
+                        </div>
+                        <div class="stat-item" id="statMeanRow">
+                            <span class="label">Expected Value E[X]</span>
+                            <span id="statMean" class="value">0.00</span>
+                        </div>
+                    </div>
+                    <div class="property-check">
+                        <h4>Stochastic Verification</h4>
+                        <ul id="propList">
+                            <!-- Populated by JS -->
+                        </ul>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+    <script src="script.js"></script>
+</body>
+</html>
